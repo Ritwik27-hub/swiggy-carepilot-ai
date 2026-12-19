@@ -45,4 +45,10 @@ Exact duplicate rows beyond first occurrences: 80.
 
 ## Cleaning decisions
 
-To be added with the cleaning implementation.
+Exact duplicates are removed, keeping the first occurrence. Dates are parsed using DD-MM-YYYY.
+
+Missing restaurant ratings and ages are filled with their respective medians (4.1 and 41.0). The median is robust to extreme values and preserves the typical rating and age.
+
+The IQR rule flags 410 orders outside -31.00 to 705.00 INR. Flagged orders are retained because genuine large orders can be valuable and deleting them would change the population. The flag can also include ordinary orders above the statistical cutoff.
+
+Cleaning statistics use all rows as specified in the brief. This can leak information from the test split. In production, fit imputation and flag thresholds on training data only.

@@ -38,6 +38,18 @@ def markdown_table(frame):
     return "\n".join(lines)
 
 
+def clean_orders(df):
+    """Deduplicate, parse dates, fill missing values and flag high-value orders."""
+    clean = df.drop_duplicates(keep="first").copy()
+    clean["order_date"] = pd.to_datetime(clean["order_date"], format="%d-%m-%Y", errors="raise")
+    clean["restaurant_rating"] = clean["restaurant_rating"].fillna(clean["restaurant_rating"].median())
+    clean["customer_age"] = clean["customer_age"].fillna(clean["customer_age"].median())
+    q1, q3 = clean["order_value_inr"].quantile([0.25, 0.75])
+    iqr = q3 - q1
+    clean["is_high_value"] = (clean["order_value_inr"] < q1 - 1.5 * iqr) | (clean["order_value_inr"] > q3 + 1.5 * iqr)
+    return clean.reset_index(drop=True)
+
+
 def write_audit():
     """Write the raw-data audit to docs/data_audit.md from the repository root."""
     from pathlib import Path
@@ -48,11 +60,18 @@ def write_audit():
                             "dtype": audit["dtypes"].values,
                             "missing": audit["missing"].values})
     summary = audit["describe"].rename_axis("statistic").reset_index()
+    clean = clean_orders(df)
+    q1, q3 = clean["order_value_inr"].quantile([0.25, 0.75])
     report = ["# Data audit", f"Raw shape: {audit['shape'][0]} rows, {audit['shape'][1]} columns.",
               f"Exact duplicate rows beyond first occurrences: {audit['duplicates']}.",
               "## Column types and missing values", markdown_table(columns),
               "## Numeric summary", markdown_table(summary),
-              "## Cleaning decisions", "To be added with the cleaning implementation."]
+              "## Cleaning decisions",
+              "Exact duplicates are removed, keeping the first occurrence. Dates are parsed using DD-MM-YYYY.",
+              f"Missing restaurant ratings and ages are filled with their respective medians ({clean['restaurant_rating'].median():.1f} and {clean['customer_age'].median():.1f}). The median is robust to extreme values and preserves the typical rating and age.",
+              f"The IQR rule flags {int(clean['is_high_value'].sum())} orders outside {q1 - 1.5 * (q3 - q1):.2f} to {q3 + 1.5 * (q3 - q1):.2f} INR. Flagged orders are retained because genuine large orders can be valuable and deleting them would change the population. The flag can also include ordinary orders above the statistical cutoff.",
+              "Cleaning statistics use all rows as specified in the brief. This can leak information from the test split. In production, fit imputation and flag thresholds on training data only."]
+    clean.to_csv("data/processed/orders_clean.csv", index=False)
     Path("docs/data_audit.md").write_text("\n\n".join(report) + "\n", encoding="utf-8")
 
 
