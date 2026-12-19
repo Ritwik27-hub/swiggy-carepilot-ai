@@ -49,3 +49,14 @@ Always predicting no refund gives test accuracy 0.8938. Most orders have no refu
 The mean training versus validation AUC gaps are Logistic regression 0.0249, Random forest 0.2558, XGBoost 0.1416. The larger forest and boosting gaps suggest more overfitting than the logistic baseline.
 
 The untuned baseline with the highest training cross-validation AUC is XGBoost. The train-CV gap measures potential overfitting, with larger positive gaps suggesting it.
+
+## Model tuning
+
+ROC AUC was used for five-fold training cross-validation because it measures ranking across thresholds on an imbalanced target.
+
+| model | combinations | best parameters | CV ROC AUC | accuracy | precision | recall | F1 | ROC AUC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Random forest | 9 | {'model__max_depth': 8, 'model__min_samples_leaf': 2} | 0.7599 | 0.9125 | 0.9412 | 0.1882 | 0.3137 | 0.7695 |
+| XGBoost | 6 | {'model__subsample': 1.0, 'model__n_estimators': 80, 'model__max_depth': 2, 'model__learning_rate': 0.05} | 0.7757 | 0.9137 | 1.0000 | 0.1882 | 0.3168 | 0.7965 |
+
+The untuned baseline CV AUC is 0.7648. The champion is XGBoost, selected by training CV AUC alone. Test metrics are for reporting.
