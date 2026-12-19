@@ -1,1 +1,1 @@
-"""Reusable Swiggy Care Copilot components."""
+"""Reusable Swiggy CarePilot AI components."""

@@ -12,7 +12,7 @@ from src.memory import Memory
 from src.predict import RISK_THRESHOLD, predict_one
 from src.text import classify_ticket
 
-app = FastAPI(title="Swiggy Care Copilot", version="1.0.0")
+app = FastAPI(title="Swiggy CarePilot AI", version="1.0.0")
 MODEL_VERSION = "v2"
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 SessionId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]

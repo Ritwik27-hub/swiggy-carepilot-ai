@@ -1,8 +1,8 @@
-# Swiggy Care Copilot
+# Swiggy CarePilot AI
 
 ## Overview
 
-This local Python project predicts refund requests, routes care tickets, retrieves handbook passages and answers care questions through a tool-using agent. All orders, tickets and policies are synthetic. The project has no paid services or external LLM calls.
+This local Python project implements the exam brief's Swiggy Care Copilot. It predicts refund requests, routes care tickets, retrieves handbook passages and answers care questions through a tool-using agent. All orders, tickets and policies are synthetic. The project has no paid services or external LLM calls.
 
 ## Setup
 
