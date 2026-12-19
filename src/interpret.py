@@ -43,6 +43,7 @@ def interpret_models():
               f"Random forest out-of-bag accuracy is {estimator.oob_score_:.4f}.",
               "### Top ten forest features", markdown_table(top),
               "Impurity importance ranks features by reductions in tree impurity. Permutation importance measures the test ROC AUC drop after shuffling, and is reported for interpretation only.",
+              "Delay and delay ratio make business sense because late arrivals can prompt refund requests. Restaurant rating can also reflect a poor food experience, although correlated features can share importance.",
               "Features with negligible or negative measured permutation drop (at most 0.002) are " + (", ".join(weak) or "none") + ". These show little independent predictive signal in this test sample."]
     path = Path("docs/modelling_report.md")
     existing = path.read_text(encoding="utf-8").split("\n## Regularization and interpretation")[0].rstrip()

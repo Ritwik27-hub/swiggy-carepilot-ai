@@ -113,4 +113,6 @@ Random forest out-of-bag accuracy is 0.9038.
 
 Impurity importance ranks features by reductions in tree impurity. Permutation importance measures the test ROC AUC drop after shuffling, and is reported for interpretation only.
 
+Delay and delay ratio make business sense because late arrivals can prompt refund requests. Restaurant rating can also reflect a poor food experience, although correlated features can share importance.
+
 Features with negligible or negative measured permutation drop (at most 0.002) are numeric__delivery_distance_km, numeric__value_per_item, numeric__avg_order_value_inr, numeric__promised_eta_min, numeric__order_value_inr. These show little independent predictive signal in this test sample.
