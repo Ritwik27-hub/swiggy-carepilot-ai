@@ -60,3 +60,27 @@ ROC AUC was used for five-fold training cross-validation because it measures ran
 | XGBoost | 6 | {'model__subsample': 1.0, 'model__n_estimators': 80, 'model__max_depth': 2, 'model__learning_rate': 0.05} | 0.7757 | 0.9137 | 1.0000 | 0.1882 | 0.3168 | 0.7965 |
 
 The untuned baseline CV AUC is 0.7648. The champion is XGBoost, selected by training CV AUC alone. Test metrics are for reporting.
+
+## Decision threshold and cost
+
+False positives cost 15 INR and false negatives cost 120 INR. The brief specifies this threshold comparison on the held-out test set, which limits its independence.
+
+| threshold | TN | FP | FN | TP | precision | recall | F1 | cost INR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2000 | 657.0000 | 58.0000 | 45.0000 | 40.0000 | 0.4082 | 0.4706 | 0.4372 | 6270.0000 |
+| 0.3000 | 700.0000 | 15.0000 | 60.0000 | 25.0000 | 0.6250 | 0.2941 | 0.4000 | 7425.0000 |
+| 0.4000 | 713.0000 | 2.0000 | 65.0000 | 20.0000 | 0.9091 | 0.2353 | 0.3738 | 7830.0000 |
+| 0.5000 | 715.0000 | 0.0000 | 69.0000 | 16.0000 | 1.0000 | 0.1882 | 0.3168 | 8280.0000 |
+
+The cheapest threshold is 0.2.
+
+## Fairness by city tier
+
+| group | orders | positives | predicted risky share | recall | precision |
+| --- | --- | --- | --- | --- | --- |
+| Metro | 634 | 67 | 0.1057 | 0.4478 | 0.4478 |
+| Tier-2 | 166 | 18 | 0.1867 | 0.5556 | 0.3226 |
+
+Absolute gaps are predicted risky share 0.0811, recall 0.1078, precision 0.1252.
+
+These gaps are indicative because Tier-2 has few positive test cases. The risk-share gap merits monitoring, the recall gap is concerning for missed refunds, and the precision gap is concerning for unnecessary reviews. None should be treated as conclusive with 18 Tier-2 positives. If gaps persist, evaluate group calibration and review thresholds with care staff while retaining human review.
