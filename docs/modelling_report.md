@@ -84,3 +84,33 @@ The cheapest threshold is 0.2.
 Absolute gaps are predicted risky share 0.0811, recall 0.1078, precision 0.1252.
 
 These gaps are indicative because Tier-2 has few positive test cases. The risk-share gap merits monitoring, the recall gap is concerning for missed refunds, and the precision gap is concerning for unnecessary reviews. None should be treated as conclusive with 18 Tier-2 positives. If gaps persist, evaluate group calibration and review thresholds with care staff while retaining human review.
+
+## Regularization and interpretation
+
+| penalty | solver | C | zero coefficients | zero features | test ROC AUC |
+| --- | --- | --- | --- | --- | --- |
+| l1 | liblinear | 1.0000 | 8 | numeric__delivery_distance_km, numeric__promised_eta_min, numeric__value_per_item, numeric__cuisine_category_North Indian, numeric__payment_mode_Card, numeric__payment_mode_Wallet, segment__segment_Frequent regulars, segment__segment_High-value customers | 0.7919 |
+| l2 | liblinear | 1.0000 | 0 | none | 0.7905 |
+
+Both logistic models use C=1 and liblinear, which supports L1. L1 can set coefficients exactly to zero, while L2 generally shrinks them.
+
+Random forest out-of-bag accuracy is 0.9038.
+
+### Top ten forest features
+
+| feature | impurity importance | permutation AUC drop | permutation SD |
+| --- | --- | --- | --- |
+| numeric__delay_min | 0.2029 | 0.0433 | 0.0117 |
+| numeric__delay_ratio | 0.1507 | 0.0385 | 0.0177 |
+| numeric__actual_delivery_min | 0.1276 | 0.0104 | 0.0055 |
+| numeric__restaurant_rating | 0.0536 | 0.0213 | 0.0113 |
+| numeric__delivery_distance_km | 0.0448 | -0.0092 | 0.0035 |
+| numeric__value_per_item | 0.0412 | 0.0013 | 0.0024 |
+| numeric__customer_tenure_days | 0.0412 | 0.0041 | 0.0025 |
+| numeric__avg_order_value_inr | 0.0399 | 0.0009 | 0.0071 |
+| numeric__promised_eta_min | 0.0396 | -0.0048 | 0.0037 |
+| numeric__order_value_inr | 0.0361 | 0.0001 | 0.0018 |
+
+Impurity importance ranks features by reductions in tree impurity. Permutation importance measures the test ROC AUC drop after shuffling, and is reported for interpretation only.
+
+Features with negligible or negative measured permutation drop (at most 0.002) are numeric__delivery_distance_km, numeric__value_per_item, numeric__avg_order_value_inr, numeric__promised_eta_min, numeric__order_value_inr. These show little independent predictive signal in this test sample.
